@@ -381,6 +381,7 @@ function renderCart(){
 function renderContact(){
   return `<div class="wrap"><h2>ຕິດຕໍ່ຮ້ານ</h2><div class="contact">
     <div class="ccard"><b>WhatsApp</b><a class="num" href="https://wa.me/${esc(CFG.whatsapp||"")}" target="_blank" rel="noopener">${esc(CFG.whatsappShow||"")}</a>${CFG.whatsapp2?`<a class="num" href="https://wa.me/${esc(CFG.whatsapp2)}" target="_blank" rel="noopener">${esc(CFG.whatsappShow2||"")}</a>`:""}</div>
+    <a class="ccard" href="about.html" style="text-decoration:none;color:inherit"><b>ℹ️ ກ່ຽວກັບຮ້ານ · ການສົ່ງ · ການຈ່າຍເງິນ</b><span>ອ່ານຂໍ້ມູນຮ້ານ ແລະ ລາຍຊື່ສິນຄ້າທັງໝົດ ›</span></a>
     <div class="ccard safe"><b>⚠ ເບີ ແລະ ບັນຊີທາງການ</b><span>ຮ້ານມີເບີ WhatsApp 2 ເບີຂ້າງເທິງເທົ່ານັ້ນ · ຮັບເງິນເຂົ້າຊື່ ${esc(CFG.payName||"")} ເທົ່ານັ້ນ · ຮ້ານບໍ່ເຄີຍຂໍລະຫັດ OTP ຫຼື ລະຫັດຜ່ານ</span></div>
     <div class="ccard"><b>ໜ້າຮ້ານ</b><span>${esc(CFG.address||"")}</span>${CFG.mapUrl?`<a class="cta ghost maplink" href="${esc(CFG.mapUrl)}" target="_blank" rel="noopener">📍 ເປີດແຜນທີ່ ນຳທາງມາຮ້ານ</a>`:""}</div>
     <div class="ccard"><b>ຈັດສົ່ງ</b><span>ໄຣເດີສົ່ງພາຍໃນມື້ໃນນະຄອນຫຼວງວຽງຈັນ · ຕ່າງແຂວງຝາກ ຮຸ່ງອາລຸນ · ອານຸສິດ · ມີໄຊ</span></div>
