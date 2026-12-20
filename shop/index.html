@@ -59,6 +59,11 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 .top .sub{font-size:12px;opacity:.9}
 .iconbtn{display:inline-flex;align-items:center;gap:6px;border:1.5px solid rgba(255,255,255,.55);background:transparent;color:#fff;border-radius:999px;padding:6px 11px;font-size:13px;font-weight:600;text-decoration:none;white-space:nowrap}
 .iconbtn svg{width:16px;height:16px}
+.instbtn{background:#fff;color:var(--brand);border-color:#fff;font-weight:800;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.top .name,.top .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:420px){#topWa .lbl{display:none}#topWa{padding:6px 8px}.top .wrap{gap:8px}.top img{height:36px}}
+.instw h2{margin:6px 0 2px;font-size:20px;text-align:center}.instw>p{margin:0 0 10px;text-align:center;color:var(--muted);font-size:14px}
+.instw .psteps li{font-size:15px}.instw .psteps svg{width:18px;height:18px;vertical-align:-3px;color:#0a84ff}
 .searchbar{padding-block:0 12px}
 .search{display:flex;align-items:center;gap:8px;background:var(--surface);color:var(--fg);border-radius:12px;padding:0 12px;height:44px}
 .search svg{width:18px;height:18px;color:var(--muted);flex:none}
@@ -296,7 +301,8 @@ nav.tabs button[aria-current="page"]{color:var(--brand);font-weight:700}
   <div class="wrap">
     <img src="images/logo.jpg" alt="nnz vitamin">
     <div class="grow"><div class="name">nnz ວິຕາມິນ</div><div class="sub">ນຳເຂົ້າຈາກ ອົດສະຕາລີ · ນິວຊີແລນ · ອາເມລິກາ</div></div>
-    <a class="iconbtn" id="topWa" href="#" rel="noopener" target="_blank"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.5A8.5 8.5 0 1 1 21 11.5z"/></svg>ແຊັດ</a>
+    <button class="iconbtn instbtn" id="instBtn" type="button" hidden><span aria-hidden="true">📲</span>ຕິດຕັ້ງແອັບ</button>
+    <a class="iconbtn" id="topWa" aria-label="ແຊັດກັບຮ້ານ" href="#" rel="noopener" target="_blank"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.5A8.5 8.5 0 1 1 21 11.5z"/></svg><span class="lbl">ແຊັດ</span></a>
   </div>
   <div class="wrap searchbar">
     <label class="search" for="q"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="ຄົ້ນຫາ ເຊັ່ນ ວິຕາມິນ C, ຄໍລາເຈນ" autocomplete="off"></label>
@@ -315,7 +321,7 @@ nav.tabs button[aria-current="page"]{color:var(--brand);font-weight:700}
 </div></nav>
 
 
-<script src="config.js?v=202612041530"></script>
-<script src="app.js?v=202612041530"></script>
+<script src="config.js?v=202612201000"></script>
+<script src="app.js?v=202612201000"></script>
 </body>
 </html>

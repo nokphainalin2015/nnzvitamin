@@ -582,5 +582,69 @@ async function load(url){ const r = await fetch(url, {cache:"no-store"}); if(!r.
   render();
 })();
 
+// ປຸ່ມ "ຕິດຕັ້ງແອັບ" ເທິງຫົວ (ເຈົ້າຂອງຂໍ 20/12/2026) · Android/Chrome ເປີດກ່ອງຕິດຕັ້ງໄດ້ເລີຍ · iPhone ແລະ ແອັບ Facebook ສະແດງວິທີເຮັດ · ເຊື່ອງເມື່ອເປີດຈາກໜ້າຈໍຫຼັກແລ້ວ
+(function(){
+  const btn = $("#instBtn"); if(!btn) return;
+  const isApp = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+  if(isApp) return;
+  let deferred = null;
+  window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferred = e; });
+  window.addEventListener("appinstalled", () => { btn.hidden = true; deferred = null; toast("ຕິດຕັ້ງແອັບແລ້ວ ✅"); });
+  btn.hidden = false;
+  btn.addEventListener("click", async () => {
+    if(deferred){
+      const d = deferred; deferred = null; d.prompt();
+      const r = await d.userChoice.catch(() => null);
+      if(r && r.outcome === "accepted") btn.hidden = true;
+      return;
+    }
+    openInstallHelp();
+  });
+})();
+function openInstallHelp(){
+  if(document.querySelector(".sheet.inst")) return;
+  const ua = navigator.userAgent || "";
+  const ios = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  const inApp = /FBAN|FBAV|FB_IAB|FBIOS|Instagram|Messenger|Line\/|TikTok|musical_ly|BytedanceWebview/i.test(ua);
+  const share = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>`;
+  const br = ios ? "Safari" : "Chrome";
+  let steps;
+  if(inApp) steps = [
+    `ກົດ <b>•••</b> ມຸມຂວາເທິງ`,
+    `ເລືອກ <b>Open in ${br}</b> (ເປີດໃນ ${br})`,
+    `ກົດປຸ່ມ <b>📲 ຕິດຕັ້ງແອັບ</b> ອີກເທື່ອໜຶ່ງ`
+  ];
+  else if(ios) steps = [
+    `ກົດປຸ່ມແບ່ງປັນ ${share} (ຢູ່ລຸ່ມ ຫຼື ເທິງຈໍ)`,
+    `ເລື່ອນລົງ ເລືອກ <b>Add to Home Screen</b>`,
+    `ກົດ <b>Add</b> ມຸມຂວາເທິງ`
+  ];
+  else steps = [
+    `ກົດ <b>⋮</b> ມຸມຂວາເທິງຂອງ Chrome`,
+    `ເລືອກ <b>Install app</b> ຫຼື <b>Add to Home screen</b>`,
+    `ກົດ <b>Install</b>`
+  ];
+  const sh = document.createElement("div"); sh.className="sheet inst"; sh.setAttribute("role","dialog"); sh.setAttribute("aria-modal","true"); sh.setAttribute("aria-label","ຕິດຕັ້ງແອັບ");
+  sh.innerHTML = `<div class="panel"><div class="grab"></div><div class="wrap instw">
+    <h2>📲 ຕິດຕັ້ງແອັບ nnz ໄວ້ໜ້າຈໍ</h2>
+    <p>ເປີດໄວ ບໍ່ຕ້ອງຄົ້ນຫາເວັບທຸກເທື່ອ · ບໍ່ເສຍເງິນ</p>
+    <div class="psteps"><ol>${steps.map((t,i)=>`<li><i>${i+1}</i><span>${t}</span></li>`).join("")}</ol></div>
+    ${inApp ? `<button class="cta ghost" data-copy style="margin-top:10px;width:100%">ສຳເນົາລິ້ງເວັບ</button>` : ""}
+    <button class="cta" data-x style="margin-top:10px;width:100%">ເຂົ້າໃຈແລ້ວ</button>
+  </div></div>`;
+  document.body.appendChild(sh); document.body.style.overflow="hidden";
+  const onKey = e => { if(e.key==="Escape") close(); };
+  const close = () => { sh.remove(); document.body.style.overflow=""; document.removeEventListener("keydown", onKey); };
+  document.addEventListener("keydown", onKey);
+  sh.addEventListener("click", e => {
+    if(e.target.closest("[data-copy]")){
+      const u = location.origin + "/";
+      (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(()=>toast("ສຳເນົາລິ້ງແລ້ວ ໄປວາງໃນ " + br), ()=>toast(u));
+      return;
+    }
+    if(e.target===sh || e.target.closest("[data-x]")) close();
+  });
+}
+
 if("serviceWorker" in navigator && location.protocol==="https:"){ navigator.serviceWorker.register("sw.js").catch(()=>{}); }
 })();
