@@ -161,6 +161,7 @@ function card(p){
     <div class="pic">${pic(p)}${p.rank?`<span class="rank${p.rank<=3?' top':''}">🔥 ຂາຍດີ #${p.rank}</span>`:''}${!p.stock?'<span class="tag out">ໝົດຊົ່ວຄາວ</span>':p.pre?'<span class="tag pre">🚚 ກຳລັງມາ · ຈອງໄດ້</span>':(p.promoLabel?`<span class="tag promo">🎁 ${esc(p.promoLabel.split(' ຮອດ')[0])}</span>`:p.was>p.full?'<span class="tag">ຫຼຸດລາຄາ</span>':(p.tags.includes("sale")?`<span class="tag promo">🎁 ${esc(p.promoLabel?p.promoLabel.split(' ຮອດ')[0]:'ໂປຣ')}</span>`:''))}${p.trial?`<span class="tag trial">${/ແຜ່ນ/.test(p.trial.qty)?'ແຍກແຜ່ນໄດ້':/ແຜງ/.test(p.trial.qty)?'ແຍກແຜງໄດ້':'ມີຂວດແບ່ງ'}</span>`:''}${hasVid(p.id)?'<span class="vbadge">▶ ມີວິດີໂອ</span>':''}</div>
     <div class="body"><div class="nm">${esc(p.nm)}</div><div class="meta">${esc(TYPE_LB[p.type]||"")}</div>
     <div class="pr">${p.full?`<b>${kip(p.full)}</b>`:`<b>${kip(p.trial.price)}</b>`}${p.was>p.full?`<s>${kip(p.was)}</s>`:''}${p.full&&p.trial?`<small>${/ແຜ່ນ/.test(p.trial.qty)?'ແຜ່ນລະ':/ແຜງ/.test(p.trial.qty)?'ແຜງລະ':'ແບ່ງລອງ'} ${kip(p.trial.price)}</small>`:(!p.full?'<small>ຂວດແບ່ງ</small>':'')}</div></div>
+    ${p.stock?`<span class="qadd">＋ ${p.pre?'ຈອງ':'ໃສ່ກະຕ່າ'}</span>`:""}
   </button>`;
 }
 function list(){
@@ -269,13 +270,18 @@ function renderHome(){
   const best = P.filter(p=>p.tags.includes("best")&&p.stock).sort((a,b)=>(a.rank||99)-(b.rank||99)).slice(0,12), news = pick(p=>p.tags.includes("new")), sale = pick(p=>p.tags.includes("sale")&&p.stock,16);
   const trial = pick(p=>p.trial && p.type==="supplement"), perf = pick(p=>p.type==="perfume" && p.trial), beauty = pick(p=>p.type==="beauty");
   const rowSec = (title, need, arr, note="") => arr.length ? `<section><div class="sechead"><h2>${title}</h2><button class="more" data-need="${need}">ເບິ່ງທັງໝົດ</button></div>${note}<div class="row">${arr.map(card).join("")}</div></section>` : "";
+  const hp = P.find(p=>p.id==="r1619"&&p.stock);
+  const hero = hp ? `<button class="hero" data-open="${esc(hp.id)}"><span class="htx"><em>🔥 ໂປແຮງ</em><b>1 ແຖມ 1</b><span>${esc(hp.nm)}</span><small>ມີພຽງ 30 ຊຸດ</small><i>ສັ່ງເລີຍ ›</i></span><span class="hpic">${pic(hp)}</span></button>` : "";
+  const used = new Set();
+  const tiles = NEEDS.map(n=>{ const pool=P.filter(p=>p.photo&&p.stock&&!used.has(p.photo)&&(n.id==="trial"?!!p.trial:p.tags.includes(n.id))).sort((x,y)=>(x.rank||99)-(y.rank||99)); const p=pool[0]; if(!p) return ""; used.add(p.photo); return `<button class="mtile" data-need="${n.id}"><span>${pic(p)}</span><b>${esc(n.lb)}</b></button>`; }).join("");
   return `<div class="wrap">
-    ${CFG.payName?`<button class="scambar" data-scam><span aria-hidden="true">⚠️</span><span><b>ລະວັງມິດສາຊີບ</b> · ໂອນເຂົ້າຊື່ <b>${esc(CFG.payName)}</b> ເທົ່ານັ້ນ</span><span class="go">›</span></button>`:""}
-    <section><div class="sechead"><h2>ໝວດສິນຄ້າຍອດນິຍົມ</h2></div><div class="ccards">${CATS.map(catCard).join("")}</div><div class="cdots" aria-hidden="true"></div></section>
-    <section><div class="sechead"><h2>ເລືອກຕາມຍີ່ຫໍ້</h2><button class="more" data-brands>ທຸກຍີ່ຫໍ້</button></div><div class="brow">${brandCounts().filter(([b])=>brandGroupOf(b)==="vit").slice(0,14).map(brandChip).join("")}</div></section>
-    ${rowSec("🔥 ສິນຄ້າຂາຍດີ ທີ່ລູກຄ້າສັ່ງຫຼາຍທີ່ສຸດ","best",best,'<p class="note" style="margin:-4px 0 10px">ຈັດອັນດັບຈາກຍອດສັ່ງຊື້ຈິງຂອງຮ້ານ · ລູກຄ້າເລືອກຊື້ຊ້ຳຫຼາຍທີ່ສຸດ</p>')}
+    ${hero}
+    <section><div class="sechead"><h2>ເລືອກຕາມໝວດ</h2></div><div class="mgrid">${tiles}</div></section>
     ${rowSec("🎁 ສິນຄ້າໂປຣໂມຊັ່ນ","sale",sale,'<p class="note" style="margin:-4px 0 10px">ລາຄາພິເສດ ແລະ ຂອງແຖມ · ມີຈຳນວນຈຳກັດ</p>')}
+    ${rowSec("🔥 ສິນຄ້າຂາຍດີ ທີ່ລູກຄ້າສັ່ງຫຼາຍທີ່ສຸດ","best",best,'<p class="note" style="margin:-4px 0 10px">ຈັດອັນດັບຈາກຍອດສັ່ງຊື້ຈິງຂອງຮ້ານ · ລູກຄ້າເລືອກຊື້ຊ້ຳຫຼາຍທີ່ສຸດ</p>')}
     ${V.length?`<section><div class="sechead"><h2>ວິດີໂອຍອດນິຍົມ</h2><a class="more" href="https://www.tiktok.com/@nnz_vitaminofficial" target="_blank" rel="noopener">TikTok</a></div><div class="row vrow">${V.filter(v=>v.row!==false).slice(0,16).map(vidCard).join("")}</div></section>`:''}
+    <section><div class="sechead"><h2>ເລືອກຕາມຍີ່ຫໍ້</h2><button class="more" data-brands>ທຸກຍີ່ຫໍ້</button></div><div class="brow">${brandCounts().filter(([b])=>brandGroupOf(b)==="vit").slice(0,14).map(brandChip).join("")}</div></section>
+    ${CFG.payName?`<button class="scambar" data-scam><span aria-hidden="true">⚠️</span><span><b>ລະວັງມິດສາຊີບ</b> · ໂອນເຂົ້າຊື່ <b>${esc(CFG.payName)}</b> ເທົ່ານັ້ນ</span><span class="go">›</span></button>`:""}
     <section aria-label="ວິທີສັ່ງ"><div class="steps">
       <div class="step"><i>1</i>ເລືອກສິນຄ້າ</div><div class="step"><i>2</i>ເລືອກຂວດເຕັມ ຫຼື ຂວດແບ່ງ</div><div class="step"><i>3</i>ໃສ່ກະຕ່າ</div><div class="step"><i>4</i>ສົ່ງອໍເດີທາງ WhatsApp</div>
     </div></section>
