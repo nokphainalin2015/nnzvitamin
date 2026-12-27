@@ -309,19 +309,27 @@ function renderAll(){
   </div>`;
 }
 const cartTotal = () => cart.reduce((s,l)=>s+l.price*l.qty,0);
+// ຊຸດໂປຣພິເສດ (config.js → specials): ບໍ່ຮ່ວມໂຄດສ່ວນຫຼຸດ · ໂອນກ່ອນເທົ່ານັ້ນ (ເຈົ້າຂອງສັ່ງ 27/12)
+const special = id => (CFG.specials||{})[id] || null;
+const codeTotal = () => cart.reduce((s,l)=>s+((special(l.id)||{}).noCode?0:l.price*l.qty),0); // ຍອດທີ່ໃຊ້ໂຄດໄດ້
+const maxQty = id => (special(id)||{}).max || 0;
 // ໂຄດສ່ວນຫຼຸດ (ຕັ້ງຄ່າໃນ config.js → promo)
 let promo = store("nnz-promo") || "";
 function promoInfo(){
   const P = CFG.promo; if(!P || !P.active || !promo) return {off:0, msg:""};
   if(promo.trim().toUpperCase() !== String(P.code).toUpperCase()) return {off:0, msg:"ໂຄດນີ້ໃຊ້ບໍ່ໄດ້", bad:true};
   if(P.until && new Date().toISOString().slice(0,10) > P.until) return {off:0, msg:"ໂຄດນີ້ໝົດເຂດແລ້ວ", bad:true};
-  const t = cartTotal(); if(t < (P.min||0)) return {off:0, msg:`ຊື້ຄົບ ${kip(P.min)} ກໍ່ໃຊ້ໂຄດໄດ້ · ຂາດອີກ ${kip(P.min - t)}`, bad:true};
+  const t = codeTotal(); if(!t && cart.length) return {off:0, msg:"ຊຸດໂປຣນີ້ ບໍ່ໃຊ້ຮ່ວມກັບໂຄດສ່ວນຫຼຸດ", bad:true};
+  if(t < (P.min||0)) return {off:0, msg:`ຊື້ຄົບ ${kip(P.min)} ກໍ່ໃຊ້ໂຄດໄດ້${t<cartTotal()?" (ບໍ່ນັບຊຸດໂປຣ)":""} · ຂາດອີກ ${kip(P.min - t)}`, bad:true};
   return {off: Math.min(P.off||0, t), msg:`ໃຊ້ໂຄດ ${String(P.code).toUpperCase()} ແລ້ວ · ຫຼຸດ ${kip(P.off)}`};
 }
 const payTotal = () => cartTotal() - promoInfo().off;
 const isSundayLA = () => { try{ return new Intl.DateTimeFormat("en-US",{weekday:"short",timeZone:"Asia/Vientiane"}).format(new Date())==="Sun"; }catch(e){ return new Date().getDay()===0; } };
 // ນ້ຳຫອມແບ່ງຂາຍ ຕ້ອງໂອນກ່ອນເທົ່ານັ້ນ ບໍ່ມີ COD (ເຈົ້າຂອງສັ່ງ 23/11)
 const perfSplit = () => cart.some(l => { const p = P.find(x=>x.id===l.id); return p && p.type==="perfume" && /^ຂວດແບ່ງ/.test(l.opt||""); });
+const specTransfer = () => cart.some(l => (special(l.id)||{}).transferOnly);
+const noCod = () => perfSplit() || specTransfer();
+const noCodMsg = () => specTransfer() ? "ຊຸດໂປຣນີ້ ຕ້ອງໂອນກ່ອນ ບໍ່ມີເກັບເງິນປາຍທາງ" : "ນ້ຳຫອມແບ່ງຂາຍ ຕ້ອງໂອນກ່ອນ ບໍ່ມີເກັບເງິນປາຍທາງ";
 const shipFee = () => delivery==="rider" ? (+CFG.riderFee||0) : 0;
 const shipNote = () => !delivery ? "ຍັງບໍ່ເລືອກວິທີຈັດສົ່ງ" : delivery==="rider" ? (shipFee() ? kip(shipFee())+" (ທຸກບ່ອນໃນເມືອງ)" : "ແອັດມິນແຈ້ງ") : "ລູກຄ້າຈ່າຍເອງປາຍທາງ ຕາມບໍລິສັດຂົນສົ່ງ";
 const grandTotal = () => payTotal() + shipFee();
@@ -332,11 +340,11 @@ function orderText(){
   return `APP · ອໍເດີໃໝ່ຈາກແອັບ nnz\nລະຫັດອໍເດີ: ${orderCode}\n${lines}\nລວມຄ່າສິນຄ້າ: ${kip(cartTotal())}\n${promoInfo().off?`ໂຄດສ່ວນຫຼຸດ: ${String(CFG.promo.code).toUpperCase()} −${kip(promoInfo().off)}\n`:""}ຄ່າສົ່ງ: ${shipNote()}\nຍອດຕ້ອງຈ່າຍ: ${kip(grandTotal())}\nຈັດສົ່ງ: ${d.lb} (${d.sub})\n${d.id==='rider'?'ທີ່ຢູ່ / ຈຸດສົ່ງ':'ສາຂາຂົນສົ່ງ ('+d.lb.replace('ຂົນສົ່ງ ','')+')'}: ${cust.place||''}\n\nຊື່: ${cust.name||''}\nເບີໂທ: ${cust.phone||''}\nຈ່າຍແບບ: ${pay==="qr"?"ສະແກນ QR (ແນບສະລິບ)":"ເກັບເງິນປາຍທາງ (COD)"}`;
 }
 function renderCart(){
-  if(perfSplit() && pay==="cod"){ pay="qr"; store("nnz-pay",pay); }
+  if(noCod() && pay==="cod"){ pay="qr"; store("nnz-pay",pay); }
   if(!cart.length) return `<div class="wrap"><h2>ກະຕ່າ</h2><div class="empty"><b>ກະຕ່າຍັງວ່າງ</b><span>ເລືອກສິນຄ້າ ແລ້ວກົດ "ໃສ່ກະຕ່າ"</span><button class="cta" data-tab-go="home" style="flex:none">ເລືອກສິນຄ້າ</button></div></div>`;
   return `<div class="wrap">
     <h2>ກະຕ່າ <span class="note num">(${cart.reduce((s,l)=>s+l.qty,0)} ຊິ້ນ)</span></h2>
-    ${cart.map((l,i)=>{const p=P.find(x=>x.id===l.id)||{hue:0,nm:l.nm,en:""};return `<div class="line"><div class="mini">${pic(p)}</div><div class="info"><b>${esc(l.nm)}</b><span>${esc(l.opt)} · ${kip(l.price)}</span>${p.pre?`<span class="prenote">🚚 ຈອງ · ສິນຄ້າກຳລັງມາ${p.eta?' · ຄາດວ່າຮອດ '+esc(p.eta):''}</span>`:''}</div>
+    ${cart.map((l,i)=>{const p=P.find(x=>x.id===l.id)||{hue:0,nm:l.nm,en:""};return `<div class="line"><div class="mini">${pic(p)}</div><div class="info"><b>${esc(l.nm)}</b><span>${esc(l.opt)} · ${kip(l.price)}</span>${p.pre?`<span class="prenote">🚚 ຈອງ · ສິນຄ້າກຳລັງມາ${p.eta?' · ຄາດວ່າຮອດ '+esc(p.eta):''}</span>`:''}${special(l.id)?`<span class="prenote" style="color:#b3122a">${esc(special(l.id).note)}</span>`:''}</div>
       <div class="qty"><button data-dec="${i}" aria-label="ຫຼຸດ">−</button><span>${l.qty}</span><button data-inc="${i}" aria-label="ເພີ່ມ">+</button></div></div>`}).join("")}
     <div class="sumbox">
     <div class="total"><span>ລວມຄ່າສິນຄ້າ</span><span class="num">${kip(cartTotal())}</span></div>
@@ -357,11 +365,11 @@ function renderCart(){
     </div>
     ${CFG.promo&&CFG.promo.active?`<div class="fieldset promo"><b>ໂຄດສ່ວນຫຼຸດ</b>
       <div class="promorow"><input class="inp" id="promoInp" value="${esc(promo)}" placeholder="ພິມໂຄດ ເຊັ່ນ ${esc(CFG.promo.code)}" autocapitalize="characters" autocomplete="off"><button class="cta ghost" data-promo>ໃຊ້ໂຄດ</button></div>
-      ${promoInfo().msg?`<p class="note ${promoInfo().bad?"promobad":"promook"}" style="margin:0">${esc(promoInfo().msg)}</p>`:`<p class="note" style="margin:0">ລອງສັ່ງທາງແອັບ ຫຼຸດ ${kip(CFG.promo.off)} ເມື່ອຊື້ຄົບ ${kip(CFG.promo.min)}</p>`}
+      ${promoInfo().msg?`<p class="note ${promoInfo().bad?"promobad":"promook"}" style="margin:0">${esc(promoInfo().msg)}</p>`:`<p class="note" style="margin:0">ລອງສັ່ງທາງແອັບ ຫຼຸດ ${kip(CFG.promo.off)} ເມື່ອຊື້ຄົບ ${kip(CFG.promo.min)}${codeTotal()<cartTotal()?" (ບໍ່ນັບຊຸດໂປຣ)":""}</p>`}
     </div>`:""}
     <div class="fieldset" role="radiogroup" aria-label="ວິທີຈ່າຍເງິນ"><b>ວິທີຈ່າຍເງິນ</b>
       <label class="radio" for="py-qr"><input type="radio" id="py-qr" name="py" value="qr" ${pay==="qr"?'checked':''}><span>ສະແກນ QR ຈ່າຍເລີຍ<small>OnePay · LAO QR · ຈ່າຍໄດ້ທຸກທະນາຄານ</small></span></label>
-      <label class="radio${perfSplit()?' off':''}" for="py-cod"><input type="radio" id="py-cod" name="py" value="cod" ${pay==="cod"?'checked':''} ${perfSplit()?'disabled':''}><span>ເກັບເງິນປາຍທາງ (COD)<small>${perfSplit()?'ນ້ຳຫອມແບ່ງຂາຍ ຕ້ອງໂອນກ່ອນ ບໍ່ມີເກັບເງິນປາຍທາງ':'ຈ່າຍເມື່ອຮັບເຄື່ອງ'}</small></span></label>
+      <label class="radio${noCod()?' off':''}" for="py-cod"><input type="radio" id="py-cod" name="py" value="cod" ${pay==="cod"?'checked':''} ${noCod()?'disabled':''}><span>ເກັບເງິນປາຍທາງ (COD)<small>${noCod()?noCodMsg():'ຈ່າຍເມື່ອຮັບເຄື່ອງ'}</small></span></label>
     </div>
     ${pay==="qr"&&CFG.payQr?`<div class="payqr">
       <p class="paystep"><b>1.</b> ${delivery ? `ໂອນ <span class="num">${kip(grandTotal())}</span> ໃຫ້ກົງຍອດ${shipFee()?" (ລວມຄ່າສົ່ງແລ້ວ)":" (ບໍ່ລວມຄ່າຂົນສົ່ງ ຈ່າຍປາຍທາງ)"}` : "ເລືອກວິທີຈັດສົ່ງກ່ອນ ຈຶ່ງຮູ້ຍອດທີ່ຕ້ອງໂອນ"}</p>
@@ -475,7 +483,7 @@ function openProduct(id){
   const optPrice = o => o==="full" ? p.full : p.trials[+o.slice(1)].price;
   const sheet = p.trials.some(t=>/ແຜ່ນ/.test(t.qty)); // ສິນຄ້າແບບແຜ່ນ (ມາກໜ້າ) ໃຊ້ຄຳ ກ່ອງ/ແຜ່ນ
   const strip = p.trials.some(t=>/ແຜງ/.test(t.qty));
-  const FULL = (sheet||strip) ? "ກ່ອງເຕັມ" : "ຂວດເຕັມ", PART = sheet ? "ແຍກແຜ່ນ" : strip ? "ແຍກແຜງ" : "ຂວດແບ່ງ";
+  const FULL = special(p.id) ? "ຊຸດໂປຣ" : (sheet||strip) ? "ກ່ອງເຕັມ" : "ຂວດເຕັມ", PART = sheet ? "ແຍກແຜ່ນ" : strip ? "ແຍກແຜງ" : "ຂວດແບ່ງ";
   const optLabel = o => o==="full" ? (FULL+" "+p.size).trim() : (PART+" "+p.trials[+o.slice(1)].qty).trim();
   const sh = document.createElement("div"); sh.className="sheet"; sh.setAttribute("role","dialog"); sh.setAttribute("aria-modal","true"); sh.setAttribute("aria-label",p.nm);
   const draw = () => {
@@ -484,7 +492,7 @@ function openProduct(id){
       <button class="close" data-x>ປິດ</button>
       <div class="hero${p.photo?' zoomable':''}" ${p.photo?'data-zoom role="button" aria-label="ກົດເພື່ອຂະຫຍາຍຮູບ"':''}>${heroPic(p)}${p.photo?'<span class="zhint">🔍 ກົດເບິ່ງຮູບໃຫຍ່</span>':''}</div>${p.photo?'':'<p class="note" style="margin:-6px 0 0">ຮູບປະກອບ · ສິນຄ້າຈິງອາດຕ່າງຈາກຮູບ</p>'}
       <div>${p.promoLabel?`<span class="rankline" style="background:#e52535;color:#fff;margin-right:4px">🎁 ${esc(p.promoLabel)}</span>`:''}${p.rank?`<span class="rankline">🔥 ສິນຄ້າຂາຍດີອັນດັບ ${p.rank} ຂອງຮ້ານ</span>`:''}<h2 style="font-size:20px">${esc(p.nm)}</h2><div class="note">${esc([p.brand,TYPE_LB[p.type],p.size].filter(Boolean).join(" · "))}</div></div>
-      <span class="stock ${p.pre?'pre':p.stock?'':'out'}">${p.pre?'🚚 ກຳລັງມາຈາກອົດສະຕາລີ · ຈອງໄວ້ໄດ້'+(p.eta?' · ຄາດວ່າຮອດ '+esc(p.eta):''):p.stock?'ມີສິນຄ້າ ພ້ອມສົ່ງ':'ໝົດຊົ່ວຄາວ · ກຳລັງນຳເຂົ້າ'}</span>
+      <span class="stock ${p.pre?'pre':p.stock?'':'out'}">${p.pre?'🚚 ກຳລັງມາຈາກອົດສະຕາລີ · ຈອງໄວ້ໄດ້'+(p.eta?' · ຄາດວ່າຮອດ '+esc(p.eta):''):p.stock?'ມີສິນຄ້າ ພ້ອມສົ່ງ':'ໝົດຊົ່ວຄາວ · ກຳລັງນຳເຂົ້າ'}</span>${special(p.id)?`<p class="note" style="margin:0;color:#b3122a;font-weight:600">${esc(special(p.id).note)}</p>`:''}
       <div class="opts">
         ${p.full?`<button class="opt" data-opt="full" aria-pressed="${opt==='full'}"><span class="t">${FULL}</span><span class="s">${esc(p.size)||((sheet||strip)?'ທັງກ່ອງ':'ທັງຂວດ')}</span><span class="p">${kip(p.full)}</span>${p.was>p.full?`<s class="note num">${kip(p.was)}</s>`:''}</button>`:''}
         ${p.trials.map((t,k)=>`<button class="opt" data-opt="t${k}" aria-pressed="${opt==='t'+k}"><span class="t">${PART}</span><span class="s">${esc(t.qty)}</span><span class="p">${kip(t.price)}</span>${t.was>t.price?`<s class="note num">${kip(t.was)}</s>`:''}</button>`).join("")}
@@ -523,6 +531,7 @@ function openProduct(id){
       const optLb = optLabel(opt), price = optPrice(opt);
       const ex = cart.find(l=>l.id===p.id && l.opt===optLb);
       if(ex) ex.qty+=qty; else cart.push({id:p.id, nm:p.nm, opt:optLb, price, qty});
+      const mx=maxQty(p.id), cl=cart.find(l=>l.id===p.id); if(mx && cl && cl.qty>mx) cl.qty=mx;
       save(); close(); render(); toast("ໃສ່ກະຕ່າແລ້ວ");
       track("add_to_cart", {items:[{item_id:p.id, item_name:p.nm, item_variant:optLb, quantity:qty, price}]});
     }
@@ -542,7 +551,7 @@ document.addEventListener("click", e => {
   const n = e.target.closest("[data-need]"); if(n){ filter = filter===n.dataset.need && tab==="all" ? null : n.dataset.need; tab="all"; render(); window.scrollTo(0,0); return; }
   if(e.target.closest("[data-more]")){ shown += 40; render(); return; }
   if(e.target.closest("[data-clear]")){ filter=null; query=""; $("#q").value=""; render(); return; }
-  const inc = e.target.closest("[data-inc]"); if(inc){ cart[+inc.dataset.inc].qty++; save(); render(); return; }
+  const inc = e.target.closest("[data-inc]"); if(inc){ const L=cart[+inc.dataset.inc], mx=maxQty(L.id); if(mx && L.qty>=mx){ toast("ໂປຣນີ້ມີພຽງ "+mx+" ຊຸດ"); return; } L.qty++; save(); render(); return; }
   const dec = e.target.closest("[data-dec]"); if(dec){ const i=+dec.dataset.dec; cart[i].qty--; if(cart[i].qty<1) cart.splice(i,1); save(); render(); return; }
   if(e.target.closest("[data-promo]")){ const v=($("#promoInp")||{}).value||""; promo=v.trim(); store("nnz-promo",promo); render(); const i=promoInfo(); if(i.off) toast("ໃຊ້ໂຄດແລ້ວ ຫຼຸດ "+kip(i.off)); return; }
   if(e.target.closest("#copyMsg")){ const ta=$("#msg"); const fb=()=>{ta.select();toast("ກົດຄ້າງແລ້ວເລືອກ ຄັດລອກ");}; try{ navigator.clipboard.writeText(ta.value).then(()=>toast("ຄັດລອກແລ້ວ"),fb); }catch(_){ fb(); } }
@@ -556,7 +565,7 @@ document.addEventListener("input", e => {
 document.addEventListener("click", e => { if(e.target.closest("#sendWa") && delivery){ track("send_order", {items_count: cart.reduce((a,l)=>a+l.qty,0), delivery, pay}); } }, true);
 document.addEventListener("click", e => { if(e.target.closest("#sendWa") && !delivery){ e.preventDefault(); toast("ກະລຸນາເລືອກວິທີຈັດສົ່ງກ່ອນ"); const f=document.querySelector('[aria-label="ວິທີຈັດສົ່ງ"]'); if(f) f.scrollIntoView({behavior:"smooth",block:"center"}); } }, true);
 document.addEventListener("change", e => { if(e.target.name==="dl"){ delivery=e.target.value; store("nnz-dl2",delivery); render(); }
-  if(e.target.name==="py"){ if(e.target.value==="cod" && perfSplit()){ toast("ນ້ຳຫອມແບ່ງຂາຍ ຕ້ອງໂອນກ່ອນເທົ່ານັ້ນ"); render(); return; } pay=e.target.value; store("nnz-pay",pay); render(); } });
+  if(e.target.name==="py"){ if(e.target.value==="cod" && noCod()){ toast(noCodMsg()); render(); return; } pay=e.target.value; store("nnz-pay",pay); render(); } });
 $("#q").addEventListener("input", e => { query=e.target.value; if(query && tab!=="all") tab="all"; render(); });
 
 $("#proto").hidden = !CFG.sampleMode;
@@ -573,6 +582,7 @@ async function load(url){ const r = await fetch(url, {cache:"no-store"}); if(!r.
   if(text){
     P = mergeVariants(parseCSV(text).filter(r=>!/ກົ້ນຂວດ/.test(r.name_lo||"") && !(CFG.hideIds||[]).includes(r.id))).map(toProduct).filter(p=>p.full>0 || p.trials.length); // ນ້ຳຫອມກົ້ນຂວດ ມີຢ່າງລະຂວດ ບໍ່ສະແດງໃນແອັບ
     applyTimedPromos(P);
+    P.forEach(p=>{ const s=special(p.id); if(s && s.label && !p.promoLabel) p.promoLabel=s.label; });
     P.sort((a,b)=>(b.photo?1:0)-(a.photo?1:0)); // ສິນຄ້າທີ່ມີຮູບແທ້ຂຶ້ນກ່ອນ
     fetch("videos.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():[]).then(j=>{ V=Array.isArray(j)?j:[]; render(); }).catch(()=>{});
     // ລາຄາໃນກະຕ່າເກົ່າ ໃຫ້ກົງກັບລາຄາລ່າສຸດ
