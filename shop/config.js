@@ -21,10 +21,10 @@ window.NNZ_CONFIG = {
   bestSellers: ["r1113","r633","r1479","r1334","r1435","r1218","r1477","r594","r1420","r1302"],
 
   // ແຖວທີ່ບໍ່ໃຫ້ສະແດງໃນແອັບ (id ຖັນ A) · r1478 Elevit ແບ່ງແຜງ ຍ້າຍໄປເປັນຕົວເລືອກແຍກແຜງໃນ r1479 ແລ້ວ
-  // r241 = L11 iRiS Lip ເຊື່ອງໄວ້ຊ່ວງໂປຣ L55 1 ແຖມ 1 (ເຈົ້າຂອງສັ່ງ 27/12) · ໂປຣໝົດແລ້ວ ໃຫ້ລຶບ "r241" ອອກ
+  // r1619 = ໂປຣ L55 iRiS Lip 1 ແຖມ 1 ໝົດແລ້ວ ເອົາອອກ (ເຈົ້າຂອງສັ່ງ 28/12) · r241 = L11 ກັບມາຂາຍປົກກະຕິ
   // r9 Elevit Morning Sickness SS350 (Exp 1/27) · r164 Alula Gold 2 (ໝົດ 2/12/26) · r576 Natalis N510 (12/26) = ໝົດອາຍຸ ເຊວໝົດແລ້ວ (ເຈົ້າຂອງສັ່ງ 27/12)
   // r49 Berocca 15 S388 · r786 Euky Bearub N370 · r1265 OC Kids Spray N223 · r1574 Bioisland DHA Sale = ເຊວໝົດແລ້ວ (ເຈົ້າຂອງສັ່ງ 27/12)
-  hideIds: ["r49","r786","r1265","r1574","r9","r164","r576","r241","r1478","r541","r1126","r1508","r1474","r1298",
+  hideIds: ["r49","r786","r1265","r1574","r9","r164","r576","r1619","r1478","r541","r1126","r1508","r1474","r1298",
     "r150","r151","r153","r93","r187","r188","r1355","r355","r494","r281","r87","r527","r94","r488","r489","r1130","r1122","r1109","r229","r1495","r148"], // ແຖວແບ່ງເກົ່າ ລວມເຂົ້າຂວດໃຫຍ່ແລ້ວ (r1495 Centrum Women B73→r1496, r1109 Youtheory B327→r277, r1130 Thompson Ginkgo B314→N314, r488 Neosporin S468→N468, r1355 KL Krill B162→N162, Elevit x2, Menevit, Tums, Carusos K2+D3, NTBT HSN Extra) + ເລີກຂາຍ/ປິດ (Natures Care Kids Milk Calcium r148 ໝົດ ປິດ 24/11, NTBT Zinc 100 N695, Tums Assorted Fruit 170, Neosporin ຫຼອດໃຫຍ່ B468, Natrol Gummies 10mg 200, NTBT Mag Glycinate N764, Versace Shower Gel A143, Whizkids Omega-3 N766, ກ່ອງໃສ່ວິຕາມິນ NNZ box C5, Lacues Firming N626, Twinings 3, L'il Critters Immune C, Kronolife, TheVASE)
 
   // Google Analytics: ນັບຄົນເຂົ້າແອັບ (ລະຫັດ G-xxxx ຈາກ analytics.google.com) · ປ່ອຍວ່າງ = ບໍ່ນັບ
