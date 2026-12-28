@@ -228,6 +228,7 @@ function openScam(){
     <div class="scamhead"><span aria-hidden="true">⚠️</span><h2>ລະວັງມິດສາຊີບ ປອມເປັນຮ້ານ</h2></div>
     <p>ໂອນເງິນເຂົ້າ <b>ຊື່ບັນຊີນີ້ຊື່ດຽວເທົ່ານັ້ນ</b></p>
     <div class="scamname">${esc(CFG.payName||"")}</div>
+    ${CFG.payQr?`<img src="${esc(CFG.payQr)}" alt="QR ຮັບເງິນ ${esc(CFG.payName||"")}" width="200" height="227" style="display:block;margin:0 auto;border-radius:12px;max-width:100%;height:auto"><p class="note" style="margin:0;text-align:center">ນີ້ຄື QR ຂອງຮ້ານ · ສະແກນແລ້ວຊື່ຜູ້ຮັບຕ້ອງກົງກັບຊື່ຂ້າງເທິງ ຖ້າບໍ່ກົງ ຢ່າໂອນ</p>`:""}
     <ul class="scamlist">
       <li>❌ ແອັດມິນ <b>ບໍ່ເຄີຍ</b> ສົ່ງ QR ຫຼື ເລກບັນຊີອື່ນໃຫ້ໂອນ</li>
       <li>❌ ຮ້ານ <b>ບໍ່ເຄີຍ</b> ຂໍລະຫັດ OTP ຫຼື ລະຫັດຜ່ານ</li>
