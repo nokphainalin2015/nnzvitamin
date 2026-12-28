@@ -271,17 +271,8 @@ function renderHome(){
   const best = P.filter(p=>p.tags.includes("best")&&p.stock).sort((a,b)=>(a.rank||99)-(b.rank||99)).slice(0,12), news = pick(p=>p.tags.includes("new")), sale = pick(p=>p.tags.includes("sale")&&p.stock,16);
   const trial = pick(p=>p.trial && p.type==="supplement"), perf = pick(p=>p.type==="perfume" && p.trial), beauty = pick(p=>p.type==="beauty");
   const rowSec = (title, need, arr, note="") => arr.length ? `<section><div class="sechead"><h2>${title}</h2><button class="more" data-need="${need}">ເບິ່ງທັງໝົດ</button></div>${note}<div class="row">${arr.map(card).join("")}</div></section>` : "";
-  // ໂປຂອງແຖມທ້າຍປີ · ເຊື່ອງເອງຫຼັງ 31/12/2026
-  const row = (min, imgs, name, sub, big) => `<div class="gr${big?' big':''}"><div class="gm"><small>ຊື້ຄົບ</small><b class="num">${min}</b><small>ກີບ</small></div><div class="gi">${imgs.map(n=>`<img src="images/gift/${n}.jpg" alt="" width="52" height="52">`).join('<em>ຫຼື</em>')}</div><div class="gt"><b>${name}</b><small>${sub}</small></div></div>`;
-  const hero = Date.now() < Date.parse("2027-01-01T00:00:00+07:00") ? `<section class="gift" aria-label="ໂປຂອງແຖມທ້າຍປີ">
-    <div class="gh"><span class="gd">ໂປຂອງແຖມທ້າຍປີ · ຮອດ 31 ທັນວາ</span><h2>ຊື້ຄົບ ຮັບຂອງແຖມ</h2></div>
-    ${row("300,000",["centrum","gummy"],"ວິຕາມິນ 20 ເມັດ","ເລືອກ 1 ຢ່າງ: Centrum ຫຼື ວິຕາມິນລວມ")}
-    ${row("1,000,000",["bag"],"ກະເປົາຜ້າ NNZ","32×25×12 ຊມ")}
-    ${row("2,000,000",["cup"],"ຈອກເກັບອຸນຫະພູມ NNZ","ສະແຕນເລດ 316 · 530 ມລ",true)}
-    <div class="gk"><img src="images/gift/key.jpg" alt="" width="40" height="40"><span><b>ແນະນຳໝູ່ ຫຼື ລີວິວໃນເພຈ</b> ຮັບພວງກະແຈ NNZ ຟຣີ</span></div>
-    <p>1 ອໍເດີ ຮັບຂອງແຖມ 1 ຂັ້ນ ຕາມຍອດຊື້ສູງສຸດ · ຈຳນວນຈຳກັດ ໝົດແລ້ວໝົດເລີຍ · ບອກແອັດມິນຕອນສັ່ງວ່າເລືອກວິຕາມິນອັນໃດ</p>
-    <button class="gbtn" data-need="best">ເລືອກຊື້ເລີຍ ›</button>
-  </section>` : "";
+  // ໂປຂອງແຖມທ້າຍປີ (ຮູບໂປສເຕີ) · ເຊື່ອງເອງຫຼັງ 31/12/2026
+  const hero = Date.now() < Date.parse("2027-01-01T00:00:00+07:00") ? `<button class="poster" data-need="best"><img src="images/gift/poster_2831.jpg" width="1280" height="1600" alt="ໂປຂອງແຖມທ້າຍປີ 28-31 ທັນວາ: ຊື້ຄົບ 300,000 ກີບ ຮັບ Centrum ຫຼື Gummy 1 ຢ່າງ 20 ເມັດ, ຄົບ 1,000,000 ກະເປົາຜ້າ NNZ, ຄົບ 2,000,000 ຈອກເກັບອຸນຫະພູມ NNZ, ແນະນຳໝູ່ ຫຼື ລີວິວ ຮັບພວງກະແຈ"></button>` : "";
   const used = new Set();
   const tiles = NEEDS.map(n=>{ const pool=P.filter(p=>p.photo&&p.stock&&!used.has(p.photo)&&(n.id==="trial"?!!p.trial:p.tags.includes(n.id))).sort((x,y)=>(x.rank||99)-(y.rank||99)); const p=pool[0]; if(!p) return ""; used.add(p.photo); return `<button class="mtile" data-need="${n.id}"><span>${pic(p)}</span><b>${esc(n.lb)}</b></button>`; }).join("");
   return `<div class="wrap">
