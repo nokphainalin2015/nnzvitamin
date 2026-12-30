@@ -72,6 +72,7 @@ const brandOf = s => (BRAND_RX.find(([,rx])=>rx.test(s))||[""])[0];
 function toProduct(r, i){
   const id = r.id || String(i+1);
   const tsz = (r.trial_size||"").split("|"), tpr = (r.trial_price||"").split("|");
+  const splitOnly = /^(split|ແບ່ງ)$/i.test(String(r.in_stock||"").trim()); // ຂວດເຕັມໝົດ ຍັງມີແຕ່ຂວດແບ່ງ
   const trials = tpr.map((pr,k)=>({qty:(tsz[k]||"").trim(), price:num(pr)})).filter(t=>t.price>0);
   let type = (r.type||"supplement").trim().toLowerCase();
   if(type!=="perfume" && /ນ້ຳຫອມ|\bED[PT]\b|parfum|cologne|club de nuit/i.test(r.name_lo||"")) type = "perfume";
@@ -83,12 +84,12 @@ function toProduct(r, i){
   const raw = r.name_lo || r.name_en || "—", nm = fullBrand(raw);
   return {
     id, rank:(CFG.bestSellers||[]).indexOf(id)+1, nm, en:r.name_en || "", size:r.size || "", brand:fullBrand(r.brand || ""), type, tags,
-    full:num(r.price_full), was:num(r.price_old)||0,
+    full:splitOnly?0:num(r.price_full), was:splitOnly?0:num(r.price_old)||0,
     trials, trial: trials[0] || null,
     promo: (r.promo_until||"").trim() ? {id, label:r.promo_label||"", from:(r.promo_from||"").trim()||"2000-01-01", until:r.promo_until.trim(), full:num(r.promo_full), trial:(r.promo_trial||"").split("|").map(num)} : null,
     // ສິນຄ້າສັ່ງຈອງ: ຖັນ in_stock = pre (ຫຼື ຈອງ) · ຖັນ note = ວັນຄາດວ່າຮອດ
     pre: /^(pre|preorder|ຈອງ)$/i.test(String(r.in_stock||"").trim()), eta: (r.note||"").trim(),
-    stock: r.in_stock==="" ? true : (yes(r.in_stock) || /^(pre|preorder|ຈອງ)$/i.test(String(r.in_stock).trim())),
+    stock: r.in_stock==="" ? true : (yes(r.in_stock) || (splitOnly && trials.length>0) || /^(pre|preorder|ຈອງ)$/i.test(String(r.in_stock).trim())),
     photo: r.photo || "", tiktok: r.tiktok || "", hue: hueOf(r.brand||nm),
     bk: brandOf(nm+" "+(r.brand||"")),
     find: (nm+" "+raw+" "+(r.name_en||"")+" "+(r.search||"")+(type==="beauty"?" ເຄື່ອງສຳອາງ ສຳອາງ ຄວາມງາມ cosmetic":"")).toLowerCase()
@@ -112,7 +113,8 @@ function mergeVariants(rows){
     const main = x.find(v=>!v.ml);
     const base = {...(main ? main.r : x[0].r)};
     const splits = x.filter(v=>v.ml && num(v.r.price_full)>0 && (v.r.in_stock==="" || yes(v.r.in_stock))).sort((a,b)=>parseFloat(b.ml)-parseFloat(a.ml));
-    if(!main){ base.price_full = ""; base.price_old = ""; }
+    const mainOut = main && splits.length>0 && String(main.r.in_stock||"").trim().toLowerCase()==="no"; // ກ່ອງໃຫຍ່ໝົດ ຂາຍແຕ່ຂວດແບ່ງ
+    if(!main || mainOut){ base.price_full = ""; base.price_old = ""; }
     base.trial_size = splits.map(v=>v.ml).join("|");
     base.trial_price = splits.map(v=>v.r.price_full).join("|");
     base.photo = (main && main.r.photo) || (x.find(v=>v.r.photo)||{r:{}}).r.photo || "";
