@@ -270,15 +270,17 @@ function renderHome(){
   if(loadErr) return `<div class="wrap"><div class="empty"><b>ໂຫຼດລາຍການສິນຄ້າບໍ່ໄດ້</b><span>${esc(loadErr)}</span><span>ຖາມແອັດມິນທາງ WhatsApp ໄດ້ເລີຍ</span></div></div>`;
   if(!P.length) return `<div class="wrap"><div class="empty"><b>ກຳລັງໂຫຼດສິນຄ້າ…</b></div></div>`;
   const pick = (f,n=12) => P.filter(f).slice(0,n);
-  const best = P.filter(p=>p.tags.includes("best")&&p.stock).sort((a,b)=>(a.rank||99)-(b.rank||99)).slice(0,12), news = pick(p=>p.tags.includes("new")), sale = pick(p=>p.tags.includes("sale")&&p.stock,16);
+  const best = P.filter(p=>p.tags.includes("best")&&p.stock).sort((a,b)=>(a.rank||99)-(b.rank||99)).slice(0,12), news = P.filter(p=>p.tags.includes("new")).sort((a,b)=>(featured(b.id)?1:0)-(featured(a.id)?1:0)).slice(0,12), sale = pick(p=>p.tags.includes("sale")&&p.stock,16);
   const trial = pick(p=>p.trial && p.type==="supplement"), perf = pick(p=>p.type==="perfume" && p.trial), beauty = pick(p=>p.type==="beauty");
   const rowSec = (title, need, arr, note="") => arr.length ? `<section><div class="sechead"><h2>${title}</h2><button class="more" data-need="${need}">ເບິ່ງທັງໝົດ</button></div>${note}<div class="row">${arr.map(card).join("")}</div></section>` : "";
   // ໂປຂອງແຖມທ້າຍປີ (ຮູບໂປສເຕີ) · ເຊື່ອງເອງຫຼັງ 31/12/2026
   const hero = Date.now() < Date.parse("2027-01-01T00:00:00+07:00") ? `<button class="poster" data-need="best"><img src="images/gift/poster_2831.jpg" width="1280" height="1600" alt="ໂປຂອງແຖມທ້າຍປີ 28-31 ທັນວາ: ຊື້ຄົບ 300,000 ກີບ ຮັບ Centrum ຫຼື Gummy 1 ຢ່າງ 20 ເມັດ, ຄົບ 1,000,000 ກະເປົາຜ້າ NNZ, ຄົບ 2,000,000 ຈອກເກັບອຸນຫະພູມ NNZ, ແນະນຳໝູ່ ຫຼື ລີວິວ ຮັບພວງກະແຈ"></button>` : "";
+  const F = CFG.featured, fp = F && P.find(p=>p.id===F.id && p.stock);
+  const feat = fp ? `<button class="feat" data-open="${esc(fp.id)}"><span class="fpic">${pic(fp)}</span><span class="fbody"><i>${esc(F.tag||"")}</i><b>${esc(fp.nm)}</b><small>${esc(F.line||"")}</small>${(fp.full?[{qty:"ຂວດເຕັມ",price:fp.full}]:[]).concat(fp.trials).map(t=>`<span class="fpr"><span>${esc(t.qty)}</span><strong>${kip(t.price)}</strong></span>`).join("")}${F.exp?`<small>ລ໋ອດໃໝ່ · ໝົດອາຍຸ ${esc(F.exp)}</small>`:""}<span class="fgo">ກົດເພື່ອສັ່ງຊື້ ›</span></span></button>` : "";
   const used = new Set();
   const tiles = NEEDS.map(n=>{ const pool=P.filter(p=>p.photo&&p.stock&&!used.has(p.photo)&&(n.id==="trial"?!!p.trial:p.tags.includes(n.id))).sort((x,y)=>(x.rank||99)-(y.rank||99)); const p=pool[0]; if(!p) return ""; used.add(p.photo); return `<button class="mtile" data-need="${n.id}"><span>${pic(p)}</span><b>${esc(n.lb)}</b></button>`; }).join("");
   return `<div class="wrap">
-    ${hero}
+    ${hero}${feat}
     <section><div class="sechead"><h2>ເລືອກຕາມໝວດ</h2></div><div class="mgrid">${tiles}</div></section>
     ${rowSec("🎁 ສິນຄ້າໂປຣໂມຊັ່ນ","sale",sale,'<p class="note" style="margin:-4px 0 10px">ລາຄາພິເສດ ແລະ ຂອງແຖມ · ມີຈຳນວນຈຳກັດ</p>')}
     ${rowSec("🔥 ສິນຄ້າຂາຍດີ ທີ່ລູກຄ້າສັ່ງຫຼາຍທີ່ສຸດ","best",best,'<p class="note" style="margin:-4px 0 10px">ຈັດອັນດັບຈາກຍອດສັ່ງຊື້ຈິງຂອງຮ້ານ · ລູກຄ້າເລືອກຊື້ຊ້ຳຫຼາຍທີ່ສຸດ</p>')}
@@ -320,6 +322,7 @@ function renderAll(){
 const cartTotal = () => cart.reduce((s,l)=>s+l.price*l.qty,0);
 // ຊຸດໂປຣພິເສດ (config.js → specials): ບໍ່ຮ່ວມໂຄດສ່ວນຫຼຸດ · ໂອນກ່ອນເທົ່ານັ້ນ (ເຈົ້າຂອງສັ່ງ 27/12)
 const special = id => (CFG.specials||{})[id] || null;
+const featured = id => CFG.featured && CFG.featured.id===id ? CFG.featured : null; // ສິນຄ້າເດັ່ນ (config.js)
 const codeTotal = () => cart.reduce((s,l)=>s+((special(l.id)||{}).noCode?0:l.price*l.qty),0); // ຍອດທີ່ໃຊ້ໂຄດໄດ້
 const maxQty = id => (special(id)||{}).max || 0;
 // ໂຄດສ່ວນຫຼຸດ (ຕັ້ງຄ່າໃນ config.js → promo)
@@ -501,7 +504,7 @@ function openProduct(id){
       <button class="close" data-x>ປິດ</button>
       <div class="hero${p.photo?' zoomable':''}" ${p.photo?'data-zoom role="button" aria-label="ກົດເພື່ອຂະຫຍາຍຮູບ"':''}>${heroPic(p)}${p.photo?'<span class="zhint">🔍 ກົດເບິ່ງຮູບໃຫຍ່</span>':''}</div>${p.photo?'':'<p class="note" style="margin:-6px 0 0">ຮູບປະກອບ · ສິນຄ້າຈິງອາດຕ່າງຈາກຮູບ</p>'}
       <div>${p.promoLabel?`<span class="rankline" style="background:#e52535;color:#fff;margin-right:4px">🎁 ${esc(p.promoLabel)}</span>`:''}${p.rank?`<span class="rankline">🔥 ສິນຄ້າຂາຍດີອັນດັບ ${p.rank} ຂອງຮ້ານ</span>`:''}<h2 style="font-size:20px">${esc(p.nm)}</h2><div class="note">${esc([p.brand,TYPE_LB[p.type],p.size].filter(Boolean).join(" · "))}</div></div>
-      <span class="stock ${p.pre?'pre':p.stock?'':'out'}">${p.pre?'🚚 ກຳລັງມາຈາກອົດສະຕາລີ · ຈອງໄວ້ໄດ້'+(p.eta?' · ຄາດວ່າຮອດ '+esc(p.eta):''):p.stock?'ມີສິນຄ້າ ພ້ອມສົ່ງ':'ໝົດຊົ່ວຄາວ · ກຳລັງນຳເຂົ້າ'}</span>${special(p.id)?`<p class="note" style="margin:0;color:#b3122a;font-weight:600">${esc(special(p.id).note)}</p>`:''}
+      <span class="stock ${p.pre?'pre':p.stock?'':'out'}">${p.pre?'🚚 ກຳລັງມາຈາກອົດສະຕາລີ · ຈອງໄວ້ໄດ້'+(p.eta?' · ຄາດວ່າຮອດ '+esc(p.eta):''):p.stock?'ມີສິນຄ້າ ພ້ອມສົ່ງ':'ໝົດຊົ່ວຄາວ · ກຳລັງນຳເຂົ້າ'}</span>${special(p.id)?`<p class="note" style="margin:0;color:#b3122a;font-weight:600">${esc(special(p.id).note)}</p>`:''}${featured(p.id)&&p.stock?`<p class="note" style="margin:0;color:#b3122a;font-weight:600">${esc(featured(p.id).note)}</p>`:''}
       <div class="opts">
         ${p.full?`<button class="opt" data-opt="full" aria-pressed="${opt==='full'}"><span class="t">${FULL}</span><span class="s">${esc(p.size)||((sheet||strip)?'ທັງກ່ອງ':'ທັງຂວດ')}</span><span class="p">${kip(p.full)}</span>${p.was>p.full?`<s class="note num">${kip(p.was)}</s>`:''}</button>`:''}
         ${p.trials.map((t,k)=>`<button class="opt" data-opt="t${k}" aria-pressed="${opt==='t'+k}"><span class="t">${PART}</span><span class="s">${esc(t.qty)}</span><span class="p">${kip(t.price)}</span>${t.was>t.price?`<s class="note num">${kip(t.was)}</s>`:''}</button>`).join("")}
@@ -518,7 +521,7 @@ function openProduct(id){
       ${p.tiktok?`<a class="clip" href="${esc(p.tiktok)}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><div class="play"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></div><div><b style="font-size:14px">ເບິ່ງຄລິບຣີວິວ</b><div class="note">ເປີດໃນ TikTok</div></div></a>`:''}
       <p class="note" style="margin:0">ອາຫານເສີມບໍ່ແມ່ນຢາ ແລະ ບໍ່ໄດ້ໃຊ້ປິ່ນປົວພະຍາດ · ອ່ານວິທີກິນຢູ່ຂ້າງຂວດ</p>
       <div class="psteps" aria-label="ວິທີສັ່ງຊື້"><b class="ph">📝 ວິທີສັ່ງຊື້ 5 ຂັ້ນຕອນ</b><ol>
-        <li><i>1</i><span>ເລືອກ <b>${FULL}</b> ຫຼື <b>${PART}</b></span></li>
+        <li><i>1</i><span>${p.full?`ເລືອກ <b>${FULL}</b> ຫຼື <b>${PART}</b>`:`ເລືອກຂະໜາດ <b>${PART}</b>`}</span></li>
         <li><i>2</i><span>ກົດ <b>+</b> <b>−</b> ເລືອກຈຳນວນ</span></li>
         <li><i>3</i><span>ກົດປຸ່ມແດງ <b>ໃສ່ກະຕ່າ</b></span></li>
         <li><i>4</i><span>ກົດ <b>ກະຕ່າ 🛒</b> ລຸ່ມຈໍ ກອກຊື່ ເບີ ທີ່ຢູ່</span></li>
