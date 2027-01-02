@@ -64,7 +64,7 @@ function applyTimedPromos(list){ // ລາຄາໂປຣຕາມວັນ (con
     if(t.full && p.full){ if(p.full>t.full) p.was = p.full; p.full = t.full; }
     (t.trial||[]).forEach((v,k)=>{ if(p.trials[k] && v){ p.trials[k].was = p.trials[k].price; p.trials[k].price = v; } });
     p.trial = p.trials[0]||null;
-    p.promoLabel = (t.label||"ໂປຣ")+" ຮອດ "+t.until.split("-").reverse().slice(0,2).join("/");
+    p.promoLabel = (t.label||"ໂປຣ")+(end-now>90*864e5 ? "" : " ຮອດ "+t.until.split("-").reverse().slice(0,2).join("/")); // ໂປຣຍາວເກີນ 90 ມື້ ບໍ່ຂຶ້ນວັນໝົດ
     if(!p.tags.includes("sale")) p.tags.push("sale");
   });
 }
@@ -363,7 +363,7 @@ function renderCart(){
     ${promoInfo().off?`<div class="total" style="color:var(--leaf-deep)"><span>ສ່ວນຫຼຸດ (${esc(String(CFG.promo.code).toUpperCase())})</span><span class="num">−${kip(promoInfo().off)}</span></div>`:""}
     <div class="total"><span>ຄ່າສົ່ງ</span><span class="${shipFee()?"num":"shipnote"}">${shipFee() ? kip(shipFee()) : !delivery ? "ເລືອກວິທີສົ່ງຂ້າງລຸ່ມ" : delivery==="rider" ? "ແອັດມິນແຈ້ງ" : "ຈ່າຍປາຍທາງ"}</span></div>
     <div class="total grand"><span><b>ຍອດຕ້ອງຈ່າຍ</b></span><span class="num"><b>${kip(grandTotal())}</b></span></div>
-    ${delivery==="rider" && isSundayLA() ? `<p class="note" style="margin:0;color:#b3122a;font-weight:600">ມື້ນີ້ວັນອາທິດ ໄຣເດີພັກ · ອໍເດີມື້ນີ້ ຈະສົ່ງໃນວັນຈັນ</p>` : ""}
+    ${delivery==="rider" && isSundayLA() ? `<p class="note" style="margin:0;color:var(--price);font-weight:600">ມື້ນີ້ວັນອາທິດ ໄຣເດີພັກ · ອໍເດີມື້ນີ້ ຈະສົ່ງໃນວັນຈັນ</p>` : ""}
     ${delivery && delivery!=="rider" ? `<p class="note" style="margin:0">ຄ່າຂົນສົ່ງຕ່າງແຂວງ ຂຶ້ນກັບບໍລິສັດ ${esc((DELIVERY.find(x=>x.id===delivery)||{lb:""}).lb.replace("ຂົນສົ່ງ ",""))} · ລູກຄ້າຈ່າຍເອງປາຍທາງ ຕອນໄປຮັບເຄື່ອງ</p>` : ""}
     </div>
     <div class="fieldset" role="radiogroup" aria-label="ວິທີຈັດສົ່ງ"><b>ວິທີຈັດສົ່ງ</b>
@@ -504,7 +504,7 @@ function openProduct(id){
       <button class="close" data-x>ປິດ</button>
       <div class="hero${p.photo?' zoomable':''}" ${p.photo?'data-zoom role="button" aria-label="ກົດເພື່ອຂະຫຍາຍຮູບ"':''}>${heroPic(p)}${p.photo?'<span class="zhint">🔍 ກົດເບິ່ງຮູບໃຫຍ່</span>':''}</div>${p.photo?'':'<p class="note" style="margin:-6px 0 0">ຮູບປະກອບ · ສິນຄ້າຈິງອາດຕ່າງຈາກຮູບ</p>'}
       <div>${p.promoLabel?`<span class="rankline" style="background:#e52535;color:#fff;margin-right:4px">🎁 ${esc(p.promoLabel)}</span>`:''}${p.rank?`<span class="rankline">🔥 ສິນຄ້າຂາຍດີອັນດັບ ${p.rank} ຂອງຮ້ານ</span>`:''}<h2 style="font-size:20px">${esc(p.nm)}</h2><div class="note">${esc([p.brand,TYPE_LB[p.type],p.size].filter(Boolean).join(" · "))}</div></div>
-      <span class="stock ${p.pre?'pre':p.stock?'':'out'}">${p.pre?'🚚 ກຳລັງມາຈາກອົດສະຕາລີ · ຈອງໄວ້ໄດ້'+(p.eta?' · ຄາດວ່າຮອດ '+esc(p.eta):''):p.stock?'ມີສິນຄ້າ ພ້ອມສົ່ງ':'ໝົດຊົ່ວຄາວ · ກຳລັງນຳເຂົ້າ'}</span>${special(p.id)?`<p class="note" style="margin:0;color:#b3122a;font-weight:600">${esc(special(p.id).note)}</p>`:''}${featured(p.id)&&p.stock?`<p class="note" style="margin:0;color:#b3122a;font-weight:600">${esc(featured(p.id).note)}</p>`:''}
+      <span class="stock ${p.pre?'pre':p.stock?'':'out'}">${p.pre?'🚚 ກຳລັງມາຈາກອົດສະຕາລີ · ຈອງໄວ້ໄດ້'+(p.eta?' · ຄາດວ່າຮອດ '+esc(p.eta):''):p.stock?'ມີສິນຄ້າ ພ້ອມສົ່ງ':'ໝົດຊົ່ວຄາວ · ກຳລັງນຳເຂົ້າ'}</span>${special(p.id)?`<p class="note" style="margin:0;color:var(--price);font-weight:600">${esc(special(p.id).note)}</p>`:''}${featured(p.id)&&p.stock?`<p class="note" style="margin:0;color:var(--price);font-weight:600">${esc(featured(p.id).note)}</p>`:''}${(CFG.notes||{})[p.id]?`<p class="note" style="margin:0;color:var(--price);font-weight:600">${esc(CFG.notes[p.id])}</p>`:''}
       <div class="opts">
         ${p.full?`<button class="opt" data-opt="full" aria-pressed="${opt==='full'}"><span class="t">${FULL}</span><span class="s">${esc(p.size)||((sheet||strip)?'ທັງກ່ອງ':'ທັງຂວດ')}</span><span class="p">${kip(p.full)}</span>${p.was>p.full?`<s class="note num">${kip(p.was)}</s>`:''}</button>`:''}
         ${p.trials.map((t,k)=>`<button class="opt" data-opt="t${k}" aria-pressed="${opt==='t'+k}"><span class="t">${PART}</span><span class="s">${esc(t.qty)}</span><span class="p">${kip(t.price)}</span>${t.was>t.price?`<s class="note num">${kip(t.was)}</s>`:''}</button>`).join("")}
